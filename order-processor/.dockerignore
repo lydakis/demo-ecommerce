@@ -1,0 +1,38 @@
+# Git files
+.git
+.gitignore
+.gitmodules
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Environment files
+.env
+.env.*
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Documentation
+*.md
+README*
+
+# Logs
+*.log
+
+# Other application (web-store)
+web-store/
