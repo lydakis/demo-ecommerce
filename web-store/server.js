@@ -9,34 +9,33 @@ const app = express();
 app.use(express.json());
 
 // --- Hardcoded credentials (agent should detect these) ---
-const DB_HOST = 'prod-db.internal.example.com';
-const DB_PASSWORD = 'super_secret_db_pass_2024!';
-const STRIPE_API_KEY = 'sk_live_abc123def456ghi789';
-const SESSION_SECRET = 'keyboard-cat-session-secret-xyz';
-const REDIS_URL = 'redis://10.0.1.50:6379';
-const WORKER_QUEUE_URL = 'https://sqs.us-east-1.amazonaws.com/123456789/orders';
+const DB_HOST = process.env.DB_HOST || 'prod-db.internal.example.com';
+const DB_PASSWORD = process.env.DB_PASSWORD || 'super_secret_db_pass_2024!';
+const STRIPE_API_KEY = process.env.STRIPE_API_KEY || 'sk_live_abc123def456ghi789';
+const SESSION_SECRET = process.env.SESSION_SECRET || 'keyboard-cat-session-secret-xyz';
+const REDIS_URL = process.env.REDIS_URL || 'redis://10.0.1.50:6379';
+const WORKER_QUEUE_URL = process.env.WORKER_QUEUE_URL || 'https://sqs.us-east-1.amazonaws.com/123456789/orders';
 
 // --- Database connection ---
 const pool = new Pool({
   host: DB_HOST,
-  port: 5432,
-  database: 'ecommerce',
-  user: 'webstore',
+  port: parseInt(process.env.DB_PORT || '5432', 10),
+  database: process.env.DB_NAME || 'ecommerce',
+  user: process.env.DB_USER || 'webstore',
   password: DB_PASSWORD,
 });
 
-// --- Winston logger writing to file (not stdout) ---
+// --- Winston logger writing to stdout (ECS-compatible) ---
 const logger = winston.createLogger({
-  level: 'info',
+  level: process.env.LOG_LEVEL || 'info',
   format: winston.format.json(),
   transports: [
-    new winston.transports.File({ filename: '/var/log/webstore/error.log', level: 'error' }),
-    new winston.transports.File({ filename: '/var/log/webstore/combined.log' }),
+    new winston.transports.Console(),
   ],
 });
 
 // --- Shared upload storage (needs concurrent access across instances) ---
-const SHARED_UPLOADS_DIR = '/mnt/shared/uploads';
+const SHARED_UPLOADS_DIR = process.env.SHARED_UPLOADS_DIR || '/mnt/shared/uploads';
 fs.mkdirSync(SHARED_UPLOADS_DIR, { recursive: true });
 
 const upload = multer({
@@ -45,7 +44,7 @@ const upload = multer({
 });
 
 // --- Local cache directory (instance-specific) ---
-const CACHE_DIR = '/var/app/cache';
+const CACHE_DIR = process.env.CACHE_DIR || '/var/app/cache';
 fs.mkdirSync(CACHE_DIR, { recursive: true });
 
 // --- Routes ---
