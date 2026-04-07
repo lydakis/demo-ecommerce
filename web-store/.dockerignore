@@ -1,0 +1,14 @@
+# Docker ignore file for web-store
+node_modules/
+npm-debug.log
+.env
+*.log
+.git
+.gitignore
+.gitmodules
+.DS_Store
+coverage/
+.nyc_output/
+*.swp
+*.swo
+*~
