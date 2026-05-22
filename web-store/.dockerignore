@@ -1,0 +1,8 @@
+.git
+.gitmodules
+.gitignore
+order-processor/
+**/node_modules
+**/.npm
+**/*.log
+**/npm-debug.log*

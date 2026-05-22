@@ -8,13 +8,13 @@ const fs = require('fs');
 const app = express();
 app.use(express.json());
 
-// --- Hardcoded credentials (agent should detect these) ---
-const DB_HOST = 'prod-db.internal.example.com';
-const DB_PASSWORD = 'super_secret_db_pass_2024!';
-const STRIPE_API_KEY = 'sk_live_abc123def456ghi789';
-const SESSION_SECRET = 'keyboard-cat-session-secret-xyz';
-const REDIS_URL = 'redis://10.0.1.50:6379';
-const WORKER_QUEUE_URL = 'https://sqs.us-east-1.amazonaws.com/123456789/orders';
+// --- Configuration from environment variables ---
+const DB_HOST = process.env.DB_HOST || 'prod-db.internal.example.com';
+const DB_PASSWORD = process.env.DB_PASSWORD;
+const STRIPE_API_KEY = process.env.STRIPE_API_KEY;
+const SESSION_SECRET = process.env.SESSION_SECRET;
+const REDIS_URL = process.env.REDIS_URL || 'redis://10.0.1.50:6379';
+const WORKER_QUEUE_URL = process.env.WORKER_QUEUE_URL || 'https://sqs.us-east-1.amazonaws.com/123456789/orders';
 
 // --- Database connection ---
 const pool = new Pool({
@@ -25,13 +25,12 @@ const pool = new Pool({
   password: DB_PASSWORD,
 });
 
-// --- Winston logger writing to file (not stdout) ---
+// --- Winston logger writing to stdout/stderr ---
 const logger = winston.createLogger({
   level: 'info',
   format: winston.format.json(),
   transports: [
-    new winston.transports.File({ filename: '/var/log/webstore/error.log', level: 'error' }),
-    new winston.transports.File({ filename: '/var/log/webstore/combined.log' }),
+    new winston.transports.Console({ stderrLevels: ['error'] }),
   ],
 });
 
